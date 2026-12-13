@@ -8,7 +8,9 @@ if [[ -z "$ROM" || ! -f "$ROM" ]]; then
   exit 2
 fi
 cd "$ROOT"
-git submodule update --init --recursive
+mkdir -p external
+if [[ ! -d external/ReArrakis/.git ]]; then git clone --depth 1 https://github.com/kruzeman/ReArrakis.git external/ReArrakis; fi
+if [[ ! -d external/SDL/.git ]]; then git clone --depth 1 --branch SDL2 https://github.com/libsdl-org/SDL.git external/SDL; fi
 python3 tools/build_dune.py "$ROM" --emit-only
 cd android
 gradle --no-daemon assembleDebug
