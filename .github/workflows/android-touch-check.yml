@@ -6,6 +6,7 @@ on:
     paths:
       - "android/**"
       - ".gitmodules"
+      - ".github/workflows/android-touch-check.yml"
   workflow_dispatch:
 
 jobs:
@@ -14,8 +15,11 @@ jobs:
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
-      - name: Fetch upstream game source
-        run: git submodule update --init external/ReArrakis
+      - name: Fetch upstream game and SDL sources
+        run: |
+          mkdir -p external
+          git clone --depth 1 https://github.com/kruzeman/ReArrakis.git external/ReArrakis
+          git clone --depth 1 --branch SDL2 https://github.com/libsdl-org/SDL.git external/SDL
       - name: Apply Android touch bridge
         run: python3 android/apply_touch_patch.py
       - name: Validate patch result
