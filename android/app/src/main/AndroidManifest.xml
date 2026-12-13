@@ -10,7 +10,7 @@
         android:hardwareAccelerated="true"
         android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
         <activity
-            android:name="org.libsdl.app.SDLActivity"
+            android:name="com.hanistar.dune.DuneActivity"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|uiMode"
             android:exported="true"
             android:screenOrientation="landscape"
