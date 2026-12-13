@@ -1,0 +1,33 @@
+name: Android SDL build smoke test
+
+on:
+  push:
+    branches: [android-port]
+    paths:
+      - "android/**"
+      - ".github/workflows/android-build-smoke.yml"
+  workflow_dispatch:
+
+jobs:
+  android-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch SDL2
+        run: |
+          mkdir -p external
+          git clone --depth 1 --branch SDL2 https://github.com/libsdl-org/SDL.git external/SDL
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build Android SDL smoke APK
+        run: gradle --no-daemon -p android assembleDebug -PDUNE_SMOKE_TEST=1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dune-sdl-smoke-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
