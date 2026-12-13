@@ -72,6 +72,14 @@ if text.count(init_anchor) != 1:
     raise SystemExit("Expected SDL initialization anchor exactly once; source may have changed.")
 text = text.replace(init_anchor, init_insert, 1)
 
+# Include the failing bus address and both CPU program counters. The
+# window title is otherwise hidden by Android fullscreen mode.
+fault_anchor = '        snprintf(title,sizeof title,GENESIS_WINDOW_TITLE " - stopped: %s",c->reason);'
+fault_replacement = '        snprintf(title,sizeof title,GENESIS_WINDOW_TITLE " - stopped: %s @ %06" PRIx32 " (68K PC %06" PRIx32 ", Z80 PC %04x)",c->reason,c->fault_address,c->pc,c->z80_cpu.pc);'
+if text.count(fault_anchor) != 1:
+    raise SystemExit("Expected CPU stop diagnostic anchor exactly once; source may have changed.")
+text = text.replace(fault_anchor, fault_replacement, 1)
+
 # Android does not expose the desktop SDL window title. Show the CPU stop
 # reason in a native SDL message box so a frozen final frame is diagnosable.
 stop_anchor = "    SDL_SetWindowTitle(h->window,title);"
