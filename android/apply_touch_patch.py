@@ -71,5 +71,14 @@ init_insert = "    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, \"0\");\n" + init_an
 if text.count(init_anchor) != 1:
     raise SystemExit("Expected SDL initialization anchor exactly once; source may have changed.")
 text = text.replace(init_anchor, init_insert, 1)
+
+# Android does not expose the desktop SDL window title. Show the CPU stop
+# reason in a native SDL message box so a frozen final frame is diagnosable.
+stop_anchor = '    SDL_SetWindowTitle(h->window,title);\\n'
+stop_insert = stop_anchor + '    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Dune stopped", title, h->window);\\n'
+if text.count(stop_anchor) != 1:
+    raise SystemExit("Expected SDL stop-title anchor exactly once; source may have changed.")
+text = text.replace(stop_anchor, stop_insert, 1)
+
 source.write_text(text, encoding="utf-8")
-print("Applied Android tap/hold/drag bridge.")
+print("Applied Android touch bridge and visible CPU-stop diagnostic.")
