@@ -19,3 +19,6 @@ The ROM is checked by the upstream build tool against the supported USA image pr
 - Touch-to-mouse source patch is maintained in `android/apply_touch_patch.py`.
 
 This shell is not yet a verified build. The Android native makefile, generated C linkage, touch patch, and actual APK still require compilation and device testing.
+
+
+The native smoke workflow is configured to compile a minimal SDL Android activity before the full game ROM is integrated.
