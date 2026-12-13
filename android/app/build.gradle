@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.hanistar.dune'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.hanistar.dune'
+        minSdk 23
+        targetSdk 28
+        versionCode 1
+        versionName '0.1.0'
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+        externalNativeBuild {
+            ndkBuild {
+                arguments 'APP_PLATFORM=android-23',
+                          "NDK_MODULE_PATH=${rootProject.projectDir}/../external"
+            }
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs += ['../../external/SDL/android-project/app/src/main/java']
+            jniLibs.srcDirs = ['libs']
+        }
+    }
+
+    externalNativeBuild {
+        ndkBuild {
+            path 'jni/Android.mk'
+        }
+    }
+
+    buildTypes {
+        debug { debuggable true }
+        release { minifyEnabled false }
+    }
+}
