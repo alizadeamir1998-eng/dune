@@ -1,0 +1,26 @@
+name: Android touch patch check
+
+on:
+  push:
+    branches: [android-port]
+    paths:
+      - "android/**"
+      - ".gitmodules"
+  workflow_dispatch:
+
+jobs:
+  touch-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+      - name: Fetch upstream game source
+        run: git submodule update --init external/ReArrakis
+      - name: Apply Android touch bridge
+        run: python3 android/apply_touch_patch.py
+      - name: Validate patch result
+        run: |
+          grep -q "SDL_FINGERDOWN" external/ReArrakis/genesis_recompiler/sdl_frontend.h
+          grep -q "SDL_FINGERUP" external/ReArrakis/genesis_recompiler/sdl_frontend.h
+          grep -q "SDL_HINT_TOUCH_MOUSE_EVENTS" external/ReArrakis/genesis_recompiler/sdl_frontend.h
+          git diff --check
