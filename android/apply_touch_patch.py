@@ -66,8 +66,8 @@ text = text.replace(struct_anchor, struct_insert, 1)
 text = text.replace(event_anchor, event_insert, 1)
 # SDL can synthesize mouse events from finger input; disable that path so each
 # physical tap is handled only once by the explicit gesture bridge.
-init_anchor = "    if (SDL_Init(SDL_INIT_VIDEO|SDL_INIT_EVENTS)) return sdl_host_error(h,\"initialization failed\");\\n"
-init_insert = "    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, \"0\");\\n" + init_anchor
+init_anchor = "    if (SDL_Init(SDL_INIT_VIDEO|SDL_INIT_EVENTS)) return sdl_host_error(h,\"initialization failed\");\n"
+init_insert = "    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, \"0\");\n" + init_anchor
 if text.count(init_anchor) != 1:
     raise SystemExit("Expected SDL initialization anchor exactly once; source may have changed.")
 text = text.replace(init_anchor, init_insert, 1)
