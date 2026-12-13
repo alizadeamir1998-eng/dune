@@ -1,5 +1,5 @@
 LOCAL_PATH := $(call my-dir)
-ROOT_PATH := $(LOCAL_PATH)/../../../../..
+ROOT_PATH := $(LOCAL_PATH)/../../../../
 SDL_PATH := $(ROOT_PATH)/external/SDL
 NDK_MODULE_PATH := $(SDL_PATH)
 
