@@ -18,7 +18,8 @@ android {
         externalNativeBuild {
             ndkBuild {
                 arguments 'APP_PLATFORM=android-23',
-                          "NDK_MODULE_PATH=${rootProject.projectDir}/../external"
+                          "NDK_MODULE_PATH=${rootProject.projectDir}/../external",
+                          "DUNE_SMOKE_TEST=${project.hasProperty('DUNE_SMOKE_TEST') ? '1' : '0'}"
             }
         }
     }
