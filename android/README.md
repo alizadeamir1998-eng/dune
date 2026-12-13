@@ -22,3 +22,5 @@ This shell is not yet a verified build. The Android native makefile, generated C
 
 
 The native smoke workflow is configured to compile a minimal SDL Android activity before the full game ROM is integrated.
+
+Android CI now installs the Android 35 platform, build tools, and NDK explicitly for the SDL smoke build.
