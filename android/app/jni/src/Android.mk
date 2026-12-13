@@ -10,11 +10,10 @@ include $(CLEAR_VARS)
 LOCAL_MODULE := main
 
 ifeq ($(DUNE_SMOKE_TEST),1)
-LOCAL_SRC_FILES := ../../../../android/native_smoke.c
+LOCAL_SRC_FILES := native_smoke.c
 else
-LOCAL_SRC_FILES := ../../../../build/dune.c
-LOCAL_SRC_FILES += ../../../../external/ReArrakis/genesis_recompiler/audio_ymfm.cpp
-LOCAL_SRC_FILES += $(wildcard ../../../../external/ReArrakis/genesis_recompiler/ymfm/*.cpp)
+LOCAL_SRC_FILES := dune.c audio_ymfm.cpp
+LOCAL_SRC_FILES += ymfm_adpcm.cpp ymfm_opn.cpp ymfm_ssg.cpp
 LOCAL_C_INCLUDES += $(ROOT_PATH)/external/ReArrakis/genesis_recompiler
 LOCAL_C_INCLUDES += $(ROOT_PATH)/external/ReArrakis/genesis_recompiler/ymfm
 LOCAL_CFLAGS += -DGENESIS_SDL2 -DGENESIS_AUDIO -DGENESIS_DUNE_MOUSE
