@@ -1,11 +1,12 @@
 LOCAL_PATH := $(call my-dir)
-ROOT_PATH := $(LOCAL_PATH)/../../../../
+APP_LOCAL_PATH := $(LOCAL_PATH)
+ROOT_PATH := $(APP_LOCAL_PATH)/../../../../
 SDL_PATH := $(ROOT_PATH)/external/SDL
 NDK_MODULE_PATH := $(SDL_PATH)
 
 include $(SDL_PATH)/Android.mk
 
-LOCAL_PATH := $(call my-dir)
+LOCAL_PATH := $(APP_LOCAL_PATH)
 include $(CLEAR_VARS)
 LOCAL_MODULE := main
 
