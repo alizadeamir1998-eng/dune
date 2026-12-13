@@ -19,6 +19,7 @@ LOCAL_C_INCLUDES += $(ROOT_PATH)/external/ReArrakis/genesis_recompiler
 LOCAL_C_INCLUDES += $(ROOT_PATH)/external/ReArrakis/genesis_recompiler/ymfm
 LOCAL_CFLAGS += -DGENESIS_SDL2 -DGENESIS_AUDIO -DGENESIS_DUNE_MOUSE
 LOCAL_CPPFLAGS += -std=c++17
+LOCAL_CPP_FEATURES := exceptions rtti
 endif
 
 LOCAL_C_INCLUDES += $(SDL_PATH)/include
