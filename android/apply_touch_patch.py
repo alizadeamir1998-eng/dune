@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Apply the Android touch bridge to the ReArrakis SDL2 frontend."""
+from pathlib import Path
+
+source = Path("external/ReArrakis/genesis_recompiler/sdl_frontend.h")
+text = source.read_text(encoding="utf-8")
+
+struct_anchor = "    int paused, stopped, fast_forward, no_throttle, error;\n"
+struct_insert = struct_anchor + """    SDL_FingerID touch_finger;
+    Uint32 touch_down_ticks;
+    int touch_active, touch_x, touch_y;
+"""
+event_anchor = "    while (SDL_PollEvent(&event)) {\n"
+event_insert = event_anchor + """        /* Android: tap selects/confirms; a 450 ms hold orders/cancels.
+           Dragging moves the pointer and preserves the existing map behavior. */
+        if (event.type==SDL_FINGERDOWN) {
+            if (!h->touch_active) {
+                int ww=0,wh=0;
+                SDL_GetWindowSize(h->window,&ww,&wh);
+                h->touch_finger=event.tfinger.fingerId;
+                h->touch_down_ticks=SDL_GetTicks();
+                h->touch_x=(int)(event.tfinger.x*ww+0.5f);
+                h->touch_y=(int)(event.tfinger.y*wh+0.5f);
+                h->touch_active=1;
+            }
+            continue;
+        }
+        if (event.type==SDL_FINGERMOTION && h->touch_active &&
+            event.tfinger.fingerId==h->touch_finger) {
+            int ww=0,wh=0;
+            SDL_GetWindowSize(h->window,&ww,&wh);
+            h->touch_x=(int)(event.tfinger.x*ww+0.5f);
+            h->touch_y=(int)(event.tfinger.y*wh+0.5f);
+            SDL_Event motion={0};
+            motion.type=SDL_MOUSEMOTION;
+            motion.motion.x=h->touch_x;motion.motion.y=h->touch_y;
+#ifdef GENESIS_DUNE_MOUSE
+            dune_mouse_event(h,c,&motion);
+#endif
+            continue;
+        }
+        if (event.type==SDL_FINGERUP && h->touch_active &&
+            event.tfinger.fingerId==h->touch_finger) {
+            int ww=0,wh=0;
+            SDL_GetWindowSize(h->window,&ww,&wh);
+            h->touch_x=(int)(event.tfinger.x*ww+0.5f);
+            h->touch_y=(int)(event.tfinger.y*wh+0.5f);
+            SDL_Event click={0};
+            click.type=SDL_MOUSEBUTTONDOWN;
+            click.button.button=(SDL_GetTicks()-h->touch_down_ticks>=450)
+                ? SDL_BUTTON_RIGHT:SDL_BUTTON_LEFT;
+            click.button.x=h->touch_x;click.button.y=h->touch_y;
+#ifdef GENESIS_DUNE_MOUSE
+            dune_view_event(h,c,&click);
+            dune_mouse_event(h,c,&click);
+#endif
+            h->touch_active=0;
+            continue;
+        }
+"""
+if text.count(struct_anchor) != 1:
+    raise SystemExit("Expected SDLHost field anchor exactly once; source may have changed.")
+if text.count(event_anchor) != 1:
+    raise SystemExit("Expected SDL event-loop anchor exactly once; source may have changed.")
+text = text.replace(struct_anchor, struct_insert, 1)
+text = text.replace(event_anchor, event_insert, 1)
+source.write_text(text, encoding="utf-8")
+print("Applied Android tap/hold/drag bridge.")
