@@ -1,14 +1,15 @@
 LOCAL_PATH := $(call my-dir)
 ROOT_PATH := $(LOCAL_PATH)/../../../../..
 SDL_PATH := $(ROOT_PATH)/external/SDL
+NDK_MODULE_PATH := $(SDL_PATH)
 
 include $(SDL_PATH)/Android.mk
 
 LOCAL_PATH := $(call my-dir)
 include $(CLEAR_VARS)
 LOCAL_MODULE := main
-LOCAL_SRC_FILES := ../../../../../build/dune.c
-LOCAL_SRC_FILES += ../../../../../external/ReArrakis/genesis_recompiler/audio_ymfm.cpp
+LOCAL_SRC_FILES := ../../../../build/dune.c
+LOCAL_SRC_FILES += ../../../../external/ReArrakis/genesis_recompiler/audio_ymfm.cpp
 LOCAL_SRC_FILES += $(wildcard $(ROOT_PATH)/external/ReArrakis/genesis_recompiler/ymfm/*.cpp)
 LOCAL_C_INCLUDES := $(SDL_PATH)/include
 LOCAL_C_INCLUDES += $(ROOT_PATH)/external/ReArrakis/genesis_recompiler
