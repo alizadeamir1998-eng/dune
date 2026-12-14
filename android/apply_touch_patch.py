@@ -106,6 +106,39 @@ rom_replacement = """    if (address < 0x400000) {
 if runtime_text.count(rom_anchor) != 1:
     raise SystemExit("Expected cartridge ROM read anchor exactly once; source may have changed.")
 runtime_text = runtime_text.replace(rom_anchor, rom_replacement, 1)
-runtime.write_text(runtime_text, encoding="utf-8")
+
+# Preserve the first fault while adding the exact Z80 logical/bank/physical
+# context. This distinguishes a bank-window cartridge read from an unmapped
+# Z80 peripheral access without guessing from the 68K fault address.
+z80_runtime = Path("external/ReArrakis/genesis_recompiler/z80_runtime.h")
+z80_text = z80_runtime.read_text(encoding="utf-8")
+bank_anchor = "    if (address>=0x8000) return (uint8_t)read_mem(c,((uint32_t)c->z80_bus.bank<<15)|(address&0x7fff),1);"
+bank_replacement = """    if (address>=0x8000) {
+        uint32_t physical=((uint32_t)c->z80_bus.bank<<15)|(address&0x7fff);
+        uint8_t value=(uint8_t)read_mem(c,physical,1);
+        if (c->fault) {
+            static char detail[192];
+            snprintf(detail,sizeof detail,"Z80 bank read failed: logical=%04x bank=%03x physical=%06" PRIx32 " cause=%s",address,c->z80_bus.bank,physical,c->reason);
+            c->reason=detail;
+            c->fault_address=physical;
+        }
+        return value;
+    }"""
+if z80_text.count(bank_anchor) != 1:
+    raise SystemExit("Expected Z80 banked-read anchor exactly once; source may have changed.")
+z80_text = z80_text.replace(bank_anchor, bank_replacement, 1)
+peripheral_anchor = '    fail(c,"Z80 peripheral read not implemented",0xa00000+address); return 0;'
+peripheral_replacement = """    {
+        static char detail[160];
+        snprintf(detail,sizeof detail,"Z80 unmapped read: logical=%04x bank=%03x",address,c->z80_bus.bank);
+        fail(c,detail,0xa00000+address);
+    }
+    return 0;"""
+if z80_text.count(peripheral_anchor) != 1:
+    raise SystemExit("Expected Z80 peripheral-read anchor exactly once; source may have changed.")
+z80_text = z80_text.replace(peripheral_anchor, peripheral_replacement, 1)
+z80_runtime.write_text(z80_text, encoding="utf-8")
+
+print("Applied Android touch bridge, CPU-stop diagnostic, Genesis ROM mirroring, and Z80 bank/peripheral diagnostics.")
 
 print("Applied Android touch bridge, CPU-stop diagnostic, and Genesis cartridge ROM mirroring.")
