@@ -139,6 +139,36 @@ if z80_text.count(peripheral_anchor) != 1:
 z80_text = z80_text.replace(peripheral_anchor, peripheral_replacement, 1)
 z80_runtime.write_text(z80_text, encoding="utf-8")
 
+
+# The YM2612 register window exists regardless of whether synthesis is enabled.
+# In silent mode audio_fm_read/write provide the register stub; do not turn
+# legitimate $4000-$5fff accesses into fatal unmapped-peripheral faults.
+z80_map = Path("external/ReArrakis/genesis_recompiler/z80_runtime.h")
+z80_map_text = z80_map.read_text(encoding="utf-8")
+for old, new in [
+    ("    if (c->audio_mode && address<0x6000) return audio_fm_read(c,address&3);",
+     "    if (address>=0x4000 && address<0x6000) return audio_fm_read(c,address&3);"),
+    ("    if (c->audio_mode && address<0x6000) { audio_fm_write(c,address&3,value); return; }",
+     "    if (address>=0x4000 && address<0x6000) { audio_fm_write(c,address&3,value); return; }"),
+]:
+    if z80_map_text.count(old) != 1:
+        raise SystemExit("Expected Z80 YM2612 mapping anchor exactly once.")
+    z80_map_text = z80_map_text.replace(old,new,1)
+z80_map.write_text(z80_map_text,encoding="utf-8")
+
+bus_map = Path("external/ReArrakis/genesis_recompiler/z80_bus.h")
+bus_map_text = bus_map.read_text(encoding="utf-8")
+for old, new in [
+    ("    if (c->audio_mode && address<0xa06000) return audio_fm_read(c,address&3);",
+     "    if (address>=0xa04000 && address<0xa06000) return audio_fm_read(c,address&3);"),
+    ("    if (c->audio_mode && address<0xa06000) { audio_fm_write(c,address&3,value); return; }",
+     "    if (address>=0xa04000 && address<0xa06000) { audio_fm_write(c,address&3,value); return; }"),
+]:
+    if bus_map_text.count(old) != 1:
+        raise SystemExit("Expected 68K-to-Z80 YM2612 mapping anchor exactly once.")
+    bus_map_text = bus_map_text.replace(old,new,1)
+bus_map.write_text(bus_map_text,encoding="utf-8")
+
 print("Applied Android touch bridge, CPU-stop diagnostic, Genesis ROM mirroring, and Z80 bank/peripheral diagnostics.")
 
 print("Applied Android touch bridge, CPU-stop diagnostic, and Genesis cartridge ROM mirroring.")
