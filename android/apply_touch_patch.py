@@ -89,4 +89,23 @@ if text.count(stop_anchor) != 1:
 text = text.replace(stop_anchor, stop_insert, 1)
 
 source.write_text(text, encoding="utf-8")
-print("Applied Android touch bridge and visible CPU-stop diagnostic.")
+
+# A Genesis cartridge occupies the full 4 MiB 68K window. Smaller power-of-two
+# ROMs mirror because the cartridge leaves upper address lines unconnected.
+# The Z80 bank window uses this same 68K cartridge map. Pad a non-power-of-two
+# image with open-bus 0xFF bytes up to the next power of two, then mirror it.
+runtime = Path("external/ReArrakis/genesis_recompiler/runtime.h")
+runtime_text = runtime.read_text(encoding="utf-8")
+rom_anchor = "    if (address < c->rom_size) return c->rom[address];"
+rom_replacement = """    if (address < 0x400000) {
+        size_t cart_size=0x10000;
+        while (cart_size<c->rom_size) cart_size<<=1;
+        size_t cart_offset=(size_t)address&(cart_size-1);
+        return cart_offset<c->rom_size ? c->rom[cart_offset]:0xff;
+    }"""
+if runtime_text.count(rom_anchor) != 1:
+    raise SystemExit("Expected cartridge ROM read anchor exactly once; source may have changed.")
+runtime_text = runtime_text.replace(rom_anchor, rom_replacement, 1)
+runtime.write_text(runtime_text, encoding="utf-8")
+
+print("Applied Android touch bridge, CPU-stop diagnostic, and Genesis cartridge ROM mirroring.")
