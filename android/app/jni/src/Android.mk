@@ -16,8 +16,8 @@ else
 LOCAL_SRC_FILES := dune.c audio_ymfm.cpp
 LOCAL_C_INCLUDES += $(ROOT_PATH)/external/ReArrakis/genesis_recompiler
 LOCAL_C_INCLUDES += $(ROOT_PATH)/external/ReArrakis/genesis_recompiler/ymfm
-LOCAL_CFLAGS += -O2 -DGENESIS_SDL2 -DGENESIS_AUDIO -DGENESIS_DUNE_MOUSE
-LOCAL_CPPFLAGS += -O2 -std=c++17
+LOCAL_CFLAGS += -DGENESIS_SDL2 -DGENESIS_AUDIO -DGENESIS_DUNE_MOUSE
+LOCAL_CPPFLAGS += -std=c++17
 LOCAL_CPP_FEATURES := exceptions rtti
 endif
 
