@@ -11,8 +11,8 @@ struct_insert = struct_anchor + """    SDL_FingerID touch_finger;
     int touch_active, touch_x, touch_y;
 """
 event_anchor = "    while (SDL_PollEvent(&event)) {\n"
-event_insert = event_anchor + """        /* Android: tap selects/confirms; a 450 ms hold orders/cancels.
-           Dragging moves the pointer and preserves the existing map behavior. */
+event_insert = event_anchor + """        /* Dispatch a normal tap on finger-down for immediate feedback.
+           A long press is converted to an order on release. */
         if (event.type==SDL_FINGERDOWN) {
             if (!h->touch_active) {
                 int ww=0,wh=0;
@@ -22,6 +22,14 @@ event_insert = event_anchor + """        /* Android: tap selects/confirms; a 450
                 h->touch_x=(int)(event.tfinger.x*ww+0.5f);
                 h->touch_y=(int)(event.tfinger.y*wh+0.5f);
                 h->touch_active=1;
+                SDL_Event click={0};
+                click.type=SDL_MOUSEBUTTONDOWN;
+                click.button.button=SDL_BUTTON_LEFT;
+                click.button.x=h->touch_x;click.button.y=h->touch_y;
+#ifdef GENESIS_DUNE_MOUSE
+                dune_view_event(h,c,&click);
+                dune_mouse_event(h,c,&click);
+#endif
             }
             continue;
         }
@@ -45,15 +53,19 @@ event_insert = event_anchor + """        /* Android: tap selects/confirms; a 450
             SDL_GetWindowSize(h->window,&ww,&wh);
             h->touch_x=(int)(event.tfinger.x*ww+0.5f);
             h->touch_y=(int)(event.tfinger.y*wh+0.5f);
-            SDL_Event click={0};
-            click.type=SDL_MOUSEBUTTONDOWN;
-            click.button.button=(SDL_GetTicks()-h->touch_down_ticks>=450)
-                ? SDL_BUTTON_RIGHT:SDL_BUTTON_LEFT;
-            click.button.x=h->touch_x;click.button.y=h->touch_y;
+            if (SDL_GetTicks()-h->touch_down_ticks>=450) {
 #ifdef GENESIS_DUNE_MOUSE
-            dune_view_event(h,c,&click);
-            dune_mouse_event(h,c,&click);
+                dune_mouse_reset(&h->dune_mouse);
 #endif
+                SDL_Event order={0};
+                order.type=SDL_MOUSEBUTTONDOWN;
+                order.button.button=SDL_BUTTON_RIGHT;
+                order.button.x=h->touch_x;order.button.y=h->touch_y;
+#ifdef GENESIS_DUNE_MOUSE
+                dune_view_event(h,c,&order);
+                dune_mouse_event(h,c,&order);
+#endif
+            }
             h->touch_active=0;
             continue;
         }
