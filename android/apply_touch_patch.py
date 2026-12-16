@@ -181,6 +181,27 @@ for old, new in [
     bus_map_text = bus_map_text.replace(old,new,1)
 bus_map.write_text(bus_map_text,encoding="utf-8")
 
+
+# The expanded Dune world-map renderer replays thousands of game instructions
+# and rasterizes a large terrain surface every frame. On Android this competes
+# with the emulated 68000/Z80 and starves the audio queue. Keep the original
+# 320x224 VDP framebuffer on Android; retain the desktop overview renderer.
+view = Path("external/ReArrakis/genesis_recompiler/dune_view_sdl.h")
+view_text = view.read_text(encoding="utf-8")
+view_anchor = "static int dune_view_map(const CPU *c){return !c->fault && dune_mouse_context(c)==1 && c->vdp.frame_width==320 && c->vdp.frame_height==224;}"
+view_replacement = """static int dune_view_map(const CPU *c){
+#ifdef __ANDROID__
+    (void)c;
+    return 0; /* Native framebuffer avoids the expensive expanded-map replay. */
+#else
+    return !c->fault && dune_mouse_context(c)==1 && c->vdp.frame_width==320 && c->vdp.frame_height==224;
+#endif
+}"""
+if view_text.count(view_anchor) != 1:
+    raise SystemExit("Expected Dune overview-renderer anchor exactly once.")
+view_text = view_text.replace(view_anchor, view_replacement, 1)
+view.write_text(view_text, encoding="utf-8")
+
 print("Applied Android touch bridge, CPU-stop diagnostic, Genesis ROM mirroring, and Z80 bank/peripheral diagnostics.")
 
 print("Applied Android touch bridge, CPU-stop diagnostic, and Genesis cartridge ROM mirroring.")
