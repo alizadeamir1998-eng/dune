@@ -32,7 +32,7 @@ public static class BuildAutomation
         PlayerSettings.productName = "Dune II Touch Prototype";
         PlayerSettings.applicationIdentifier = "com.hanistar.dune.touch";
         PlayerSettings.bundleVersion = "0.1.0";
-        PlayerSettings.Android.minSdkVersion = Android最低();
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
         PlayerSettings.allowedAutorotateToPortrait = false;
@@ -57,10 +57,5 @@ public static class BuildAutomation
         if (report.summary.result != BuildResult.Succeeded)
             throw new System.Exception("Android build failed: " + report.summary.result);
         Debug.Log("DuneTouch APK built: " + report.summary.outputPath);
-    }
-
-    private static AndroidSdkVersions Android最低()
-    {
-        return AndroidSdkVersions.AndroidApiLevel26;
     }
 }
