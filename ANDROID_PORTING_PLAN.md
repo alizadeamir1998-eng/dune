@@ -1,13 +1,24 @@
-# Android porting plan
+# Unity Android remake plan
 
-Target: an offline Android APK for the verified Sega Genesis ROM, with landscape fullscreen presentation and touch controls.
+## Direction
+Move away from attempting to wrap the Sega Genesis ROM in an Android emulator. Build a separate Unity-based, offline Android RTS prototype with landscape layout and native touch input. Keep all original commercial ROM data and game assets out of the repository.
 
-## Work items
-- Integrate the SDL2 frontend with the Android NDK and Gradle.
-- Add Android activity, manifest, and landscape/fullscreen configuration.
-- Translate touch input into the game's existing mouse and controller actions.
-- Package the user-provided ROM at runtime; do not redistribute copyrighted game data.
-- Build and test the APK on an Android device, including launch, input, audio, and save behavior.
+## Implemented foundation
+- Unity 2022.3 LTS project structure.
+- Runtime-generated desert battlefield.
+- Unit selection and tap-to-move.
+- Basic spice collection and credits.
+- Basic scout-unit production.
+- Android ARM64 build automation.
+- GitHub Actions workflow for APK generation.
+
+## Remaining work
+- Confirm the first CI build using a valid Unity license secret.
+- Test the APK on an Android phone and fix device-specific issues.
+- Add proper grid pathfinding and collision/obstacle handling.
+- Add harvesting units, refinery/buildings, combat, enemy AI, and missions.
+- Add sound, settings, save/load, and performance profiling.
+- Replace placeholder procedural shapes with original, licensed art and animation.
 
 ## Current status
-The ROM has been hash-verified against the upstream project's expected image. Android packaging and touch support are not yet implemented, and no APK has been built or tested.
+The Unity project and initial gameplay scripts have been committed. No APK has yet been built or tested. The GitHub Actions workflow requires a valid Unity license file stored as the repository secret UNITY_LICENSE.
