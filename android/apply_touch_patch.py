@@ -100,6 +100,22 @@ if text.count(stop_anchor) != 1:
     raise SystemExit("Expected SDL stop-title anchor exactly once; source may have changed.")
 text = text.replace(stop_anchor, stop_insert, 1)
 
+renderer_anchor = '    if (!h->renderer) return sdl_host_error(h,"renderer creation failed");'
+renderer_insert = renderer_anchor + """
+    SDL_RendererInfo renderer_info={0};
+    if (!SDL_GetRendererInfo(h->renderer,&renderer_info)) {
+        fprintf(stderr,"DUNE_RENDERER name=%s flags=0x%x max_texture=%dx%d formats=%u\\n",
+            renderer_info.name ? renderer_info.name : "unknown",
+            renderer_info.flags,renderer_info.max_texture_width,
+            renderer_info.max_texture_height,renderer_info.num_texture_formats);
+    } else {
+        fprintf(stderr,"DUNE_RENDERER_INFO_ERROR %s\\n",SDL_GetError());
+    }
+"""
+if text.count(renderer_anchor) != 1:
+    raise SystemExit("Expected SDL renderer diagnostic anchor exactly once.")
+text = text.replace(renderer_anchor,renderer_insert,1)
+
 source.write_text(text, encoding="utf-8")
 
 # A Genesis cartridge occupies the full 4 MiB 68K window. Smaller power-of-two
