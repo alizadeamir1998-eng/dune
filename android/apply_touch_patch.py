@@ -6,7 +6,8 @@ source = Path("external/ReArrakis/genesis_recompiler/sdl_frontend.h")
 text = source.read_text(encoding="utf-8")
 
 struct_anchor = "    int paused, stopped, fast_forward, no_throttle, error;\n"
-struct_insert = struct_anchor + """    SDL_FingerID touch_finger;
+struct_insert = struct_anchor + """    int dune_renderer_accelerated;
+    SDL_FingerID touch_finger;
     Uint32 touch_down_ticks;
     int touch_active, touch_x, touch_y;
 """
@@ -109,12 +110,16 @@ renderer_insert = renderer_anchor + """
             renderer_info.flags,renderer_info.max_texture_width,
             renderer_info.max_texture_height,renderer_info.num_texture_formats);
     } else {
-        fprintf(stderr,"DUNE_RENDERER_INFO_ERROR %s\\n",SDL_GetError());
+        fprintf(stderr,"DUNE_RENDERER_INFO_ERROR %s\\            h->dune_renderer_accelerated=!!(renderer_info.flags & SDL_RENDERER_ACCELERATED);
+n",SDL_GetError());
     }
 """
 if text.count(renderer_anchor) != 1:
     raise SystemExit("Expected SDL renderer diagnostic anchor exactly once.")
 text = text.replace(renderer_anchor,renderer_insert,1)
+
+# Show diagnostics automatically on Android; no external keyboard is needed.
+text = text.replace("    h->frequency=SDL_GetPerformanceFrequency(); h->origin_counter=SDL_GetPerformanceCounter();", "    h->dune_cpu_overlay=1;\\n    h->frequency=SDL_GetPerformanceFrequency(); h->origin_counter=SDL_GetPerformanceCounter();", 1)
 
 source.write_text(text, encoding="utf-8")
 
