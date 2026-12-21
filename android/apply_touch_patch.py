@@ -54,9 +54,21 @@ event_insert = event_anchor + """        /* Dispatch a normal tap on finger-down
             SDL_GetWindowSize(h->window,&ww,&wh);
             h->touch_x=(int)(event.tfinger.x*ww+0.5f);
             h->touch_y=(int)(event.tfinger.y*wh+0.5f);
+            SDL_Event release={0};
+            release.type=SDL_MOUSEBUTTONUP;
+            release.button.button=SDL_BUTTON_LEFT;
+            release.button.x=h->touch_x;release.button.y=h->touch_y;
             if (SDL_GetTicks()-h->touch_down_ticks>=450) {
 #ifdef GENESIS_DUNE_MOUSE
                 dune_mouse_reset(&h->dune_mouse);
+#endif
+                SDL_Event cancel={0};
+                cancel.type=SDL_MOUSEBUTTONUP;
+                cancel.button.button=SDL_BUTTON_LEFT;
+                cancel.button.x=h->touch_x;cancel.button.y=h->touch_y;
+#ifdef GENESIS_DUNE_MOUSE
+                dune_view_event(h,c,&cancel);
+                dune_mouse_event(h,c,&cancel);
 #endif
                 SDL_Event order={0};
                 order.type=SDL_MOUSEBUTTONDOWN;
@@ -65,6 +77,16 @@ event_insert = event_anchor + """        /* Dispatch a normal tap on finger-down
 #ifdef GENESIS_DUNE_MOUSE
                 dune_view_event(h,c,&order);
                 dune_mouse_event(h,c,&order);
+#endif
+                order.type=SDL_MOUSEBUTTONUP;
+#ifdef GENESIS_DUNE_MOUSE
+                dune_view_event(h,c,&order);
+                dune_mouse_event(h,c,&order);
+#endif
+            } else {
+#ifdef GENESIS_DUNE_MOUSE
+                dune_view_event(h,c,&release);
+                dune_mouse_event(h,c,&release);
 #endif
             }
             h->touch_active=0;
@@ -105,13 +127,14 @@ renderer_anchor = '    if (!h->renderer) return sdl_host_error(h,"renderer creat
 renderer_insert = renderer_anchor + """
     SDL_RendererInfo renderer_info={0};
     if (!SDL_GetRendererInfo(h->renderer,&renderer_info)) {
+        h->dune_renderer_accelerated=!!(renderer_info.flags & SDL_RENDERER_ACCELERATED);
         fprintf(stderr,"DUNE_RENDERER name=%s flags=0x%x max_texture=%dx%d formats=%u\\n",
             renderer_info.name ? renderer_info.name : "unknown",
             renderer_info.flags,renderer_info.max_texture_width,
             renderer_info.max_texture_height,renderer_info.num_texture_formats);
     } else {
-        fprintf(stderr,"DUNE_RENDERER_INFO_ERROR %s\\            h->dune_renderer_accelerated=!!(renderer_info.flags & SDL_RENDERER_ACCELERATED);
-n",SDL_GetError());
+        fprintf(stderr,"DUNE_RENDERER_INFO_ERROR %s\\n",SDL_GetError());
+        h->dune_renderer_accelerated=0;
     }
 """
 if text.count(renderer_anchor) != 1:
@@ -119,7 +142,7 @@ if text.count(renderer_anchor) != 1:
 text = text.replace(renderer_anchor,renderer_insert,1)
 
 # Show diagnostics automatically on Android; no external keyboard is needed.
-text = text.replace("    h->frequency=SDL_GetPerformanceFrequency(); h->origin_counter=SDL_GetPerformanceCounter();", "    h->dune_cpu_overlay=1;\\n    h->frequency=SDL_GetPerformanceFrequency(); h->origin_counter=SDL_GetPerformanceCounter();", 1)
+text = text.replace("    h->frequency=SDL_GetPerformanceFrequency(); h->origin_counter=SDL_GetPerformanceCounter();", "    h->dune_cpu_overlay=1;\n    h->frequency=SDL_GetPerformanceFrequency(); h->origin_counter=SDL_GetPerformanceCounter();", 1)
 
 source.write_text(text, encoding="utf-8")
 
